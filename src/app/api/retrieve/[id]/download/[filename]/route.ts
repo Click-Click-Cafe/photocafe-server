@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { storage } from "@/lib/firebase/admin";
+import { readFile } from "fs/promises";
+import path from "path";
+import { getArchiveDir } from "@/lib/storage";
+import { lookup } from "mime-types";
 
 export const GET = async (
   req: NextRequest,
@@ -15,25 +18,22 @@ export const GET = async (
       );
     }
 
-    const bucket = storage.bucket();
-    const filePath = `${id}/${filename}`;
-    const file = bucket.file(filePath);
+    const filePath = path.join(getArchiveDir(id), filename);
 
-    const [exists] = await file.exists();
-    if (!exists) {
+    try {
+      const buffer = await readFile(filePath);
+      const mimeType = lookup(filename) || "application/octet-stream";
+
+      return new Response(new Uint8Array(buffer), {
+        headers: {
+          "Content-Type": mimeType,
+          "Content-Disposition": `attachment; filename="${filename}"`,
+          "Content-Length": buffer.length.toString(),
+        },
+      });
+    } catch (fileError) {
       return NextResponse.json({ error: "File not found" }, { status: 404 });
     }
-
-    const [buffer] = await file.download();
-    const [metadata] = await file.getMetadata();
-
-    return new Response(buffer, {
-      headers: {
-        "Content-Type": metadata.contentType || "application/octet-stream",
-        "Content-Disposition": `attachment; filename="${filename}"`,
-        "Content-Length": buffer.length.toString(),
-      },
-    });
   } catch (error) {
     console.error("Error downloading file:", error);
     return NextResponse.json(
