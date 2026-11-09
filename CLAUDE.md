@@ -61,14 +61,4 @@ Both paths delegate to `deleteOldFiles()` in `src/lib/storage.ts`, which deletes
 
 ## Agent skills
 
-### Issue tracker
-
-Track this repository's improvement issues in local Markdown under `docs/improvements/tracker/`. Before creating, fetching, or publishing an issue, read `docs/improvements/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use the default triage vocabulary. Before triaging an issue, read `docs/improvements/agents/triage-labels.md`.
-
-### Domain docs
-
-Use a single context for this repository. Before exploring a domain or proposing an architectural change, read `docs/improvements/agents/domain.md`.
+See `AGENTS.md` for the shared PhotoCafe knowledge base and issue workflow.
